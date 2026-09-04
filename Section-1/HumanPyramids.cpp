@@ -16,15 +16,16 @@ using namespace std;
 /*
  * Function: peopleInPyramidOfHeight
  * ---------------------------------
- * Takes as input the height of the human pyramid and 
- * returns the number of people in that pyramid. A 
+ * Takes as input the height of the human pyramid and
+ * returns the number of people in that pyramid. A
  * human pyramid is a triangular stack of a bunch of
  * people where each person (except the one at the top)
  * supports their weight on the two people below them.
  */
 int peopleInPyramidOfHeight(int n) {
-    (void) n;
-    return 0;
+    // return (n + 1) * n / 2;
+    if (n == 0) return 0;
+    return peopleInPyramidOfHeight(n - 1) + n;
 }
 
 /* * * * * Provided Tests Below This Point * * * * */

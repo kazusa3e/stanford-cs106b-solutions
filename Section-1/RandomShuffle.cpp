@@ -33,8 +33,10 @@ using namespace std;
  *
  */
 string randomShuffle(string input) {
-    (void) input;
-    return "";
+    if (input.size() <= 1) return input;
+    const auto choose = randomInteger(0, input.size() - 1);
+    const auto rest = input.substr(0, choose) + input.substr(choose + 1, input.size() - choose - 1);
+    return input[choose] + randomShuffle(rest);
 }
 
 /* * * * * Provided Tests Below This Point * * * * */

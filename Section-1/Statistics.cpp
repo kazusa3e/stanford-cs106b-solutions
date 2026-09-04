@@ -12,8 +12,11 @@
 
 #include <iostream>
 #include <fstream>
+#include <limits>
 #include <string>
+#include <algorithm>
 #include "testing/SimpleTest.h"
+
 using namespace std;
 
 struct Statistics {
@@ -26,12 +29,25 @@ struct Statistics {
  * Function: documentStatisticsFor
  * -------------------------------
  * Reads in a file of numbers via istream and calculates statistics on
- * it (i.e. min, max, average). Represents stats in form of struct 
+ * it (i.e. min, max, average). Represents stats in form of struct
  * defined above.
  */
 Statistics documentStatisticsFor(istream& input) {
-    (void) input;
-    return {0, 0, 0};
+    auto statistics = Statistics {};
+    statistics.min = std::numeric_limits<double>::max();
+    statistics.max = std::numeric_limits<double>::lowest();
+
+    auto total = 0.0;
+    auto num = 0;
+
+    for (double i; input >> i; total += i, ++num) {
+        statistics.min = std::min(statistics.min, i);
+        statistics.max = std::max(statistics.max, i);
+    }
+
+    statistics.average = total / static_cast<double>(num);
+
+    return statistics;
 }
 
 /* * * * * Provided Tests Below This Point * * * * */
