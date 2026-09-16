@@ -6,16 +6,35 @@
  */
 #include "OnlyConnect.h"
 #include "GUI/SimpleTest.h"
+#include <cctype>
 using namespace std;
 
+#if 0
 string onlyConnectize(string phrase) {
-    /* TODO: The next few lines just exist to make sure you don't get compiler warning messages
-     * when this function isn't implemented. Delete these lines, then implement this function.
-     */
-    (void) phrase;
-    return "";
-}
+    auto ret = string {};
 
+    for (const auto &ch : phrase) {
+        const auto upper = std::toupper(ch);
+        switch (upper) {
+            case 'A': case 'E': case 'I': case 'O': case 'U':
+                break;
+            default:
+                if (upper >= 'A' && upper <= 'Z') ret += upper;
+        }
+    }
+    return ret;
+}
+#endif
+
+string onlyConnectize(string phrase) {
+    if (phrase.empty()) return phrase;
+    const auto ch = std::toupper(phrase[0]);
+    const auto rest = phrase.substr(1);
+    if (!isalpha(ch)) return onlyConnectize(rest);
+    if (ch == 'A' || ch == 'E' || ch == 'I' || ch == 'O' || ch == 'U')
+        return onlyConnectize(rest);
+    return std::string {static_cast<char>(ch)} + onlyConnectize(rest);
+}
 
 
 

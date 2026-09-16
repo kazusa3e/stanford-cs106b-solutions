@@ -94,7 +94,7 @@ CONFIG          +=  sdk_no_version_check   # removes spurious warnings on Mac OS
 
 # MinGW compiler lags, be conservative and use C++11 on all platforms
 # rather than special case
-CONFIG          +=  c++11
+CONFIG          +=  c++17
 
 # WARN_ON has -Wall -Wextra, add/remove a few specific warnings
 QMAKE_CXXFLAGS_WARN_ON      +=  -Werror=return-type
