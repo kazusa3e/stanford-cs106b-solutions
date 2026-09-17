@@ -18,10 +18,12 @@ using namespace std;
 bool areAtSameCompany(const string& p1,
                       const string& p2,
                       const Map<string, string>& bosses) {
-    (void) p1;
-    (void) p2;
-    (void) bosses;
-    return false;
+    if (p1 == p2) return true;
+    auto bossOfP1 = p1;
+    auto bossOfP2 = p2;
+    while (bosses.containsKey(bossOfP1)) bossOfP1 = bosses[bossOfP1];
+    while (bosses.containsKey(bossOfP2)) bossOfP2 = bosses[bossOfP2];
+    return (bossOfP1 == bossOfP2);
 }
 
 /* * * * * Provided Tests Below This Point * * * * */

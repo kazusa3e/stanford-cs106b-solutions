@@ -16,7 +16,28 @@
 using namespace std;
 
 string mostXzibitWord(const Lexicon& words) {
-    return "";
+    auto subWordsOf = [&words](std::string word) -> Lexicon {
+        if (word.size() == 1) return (words.contains(word)) ? Lexicon {word} : Lexicon {};
+        auto ret = Lexicon {};
+        for (auto b = word.cbegin(); b != word.cend(); ++b) {
+            for (auto e = b + 1; e <= word.cend(); ++e) {
+                auto candidate = std::string {b, e};
+                if (!words.containsPrefix(candidate)) break;
+                if (words.contains(candidate)) ret.add(candidate);
+            }
+        }
+        return ret;
+    };
+    auto ret = std::string {};
+    auto max = std::size_t {};
+    for (const auto &w : words) {
+        const auto s = subWordsOf(w);
+        if (s.size() > max) {
+            max = s.size();
+            ret = w;
+        }
+    }
+    return ret;
 }
 
 /* * * * * Provided Tests Below This Point * * * * */
