@@ -6,11 +6,29 @@ using namespace std;
 Grid<bool> floodedRegionsIn(const Grid<double>& terrain,
                             const Vector<GridLocation>& sources,
                             double height) {
-    /* TODO: Delete this line and the next four lines, then implement this function. */
-    (void) terrain;
-    (void) sources;
-    (void) height;
-    return {};
+    Grid<bool> flooded(terrain.numRows(), terrain.numCols(), false);
+    Queue<GridLocation> pending;
+
+    const auto tryFlood = [&](const GridLocation& loc) {
+        if (terrain.inBounds(loc) && !flooded[loc] && terrain[loc] <= height) {
+            flooded[loc] = true;
+            pending.enqueue(loc);
+        }
+    };
+
+    for (const auto& source : sources) {
+        tryFlood(source);
+    }
+
+    while (!pending.isEmpty()) {
+        const auto loc = pending.dequeue();
+        tryFlood({loc.row - 1, loc.col});
+        tryFlood({loc.row + 1, loc.col});
+        tryFlood({loc.row, loc.col - 1});
+        tryFlood({loc.row, loc.col + 1});
+    }
+
+    return flooded;
 }
 
 

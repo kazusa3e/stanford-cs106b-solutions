@@ -1,50 +1,94 @@
 #include "RosettaStone.h"
 #include "GUI/SimpleTest.h"
+#include <algorithm>
+#include <cmath>
+#include <error.h>
+#include "priorityqueue.h"
 using namespace std;
 
 Map<string, double> kGramsIn(const string& str, int kGramLength) {
-    /* TODO: Delete this comment and the other lines here, then implement
-     * this function.
-     */
-    (void) str;
-    (void) kGramLength;
-    return {};
+
+    if (kGramLength <= 0) error("kGramLength should not be equal or less than zero");
+    if (str.size() < kGramLength) return {};
+
+    const auto num_slides = str.length() - kGramLength + 1;
+
+    auto ret = Map<string, double> {};
+
+    for (auto ix = 0ull; ix != num_slides; ++ix) {
+        ++ret[str.substr(ix, kGramLength)];
+    }
+
+    return ret;
 }
 
 Map<string, double> normalize(const Map<string, double>& input) {
-    /* TODO: Delete this comment and the other lines here, then implement
-     * this function.
-     */
-    (void) input;
-    return {};
+
+    auto scale = 0.0;
+    input.mapAll([&scale](const string &, const double &v) -> void {
+        scale = std::max(scale, abs(v));
+    });
+
+    if (scale == 0) error("input doesn't contain at least one nonzero value");
+
+    auto sumSquares = 0.0;
+    input.mapAll([&sumSquares, &scale](const string &, const double &v) -> void {
+        sumSquares += (std::pow(v / scale, 2));
+    });
+    sumSquares = std::sqrt(sumSquares);
+
+    if (sumSquares == 0) error("input doesn't contain at least one nonzero value");
+
+    auto ret = Map<string, double> {};
+    input.mapAll([&sumSquares, &ret, &scale](const string &k, const double &v) -> void {
+        ret[k] = (v / scale) / sumSquares;
+    });
+
+    return ret;
 }
 
 Map<string, double> topKGramsIn(const Map<string, double>& source, int numToKeep) {
-    /* TODO: Delete this comment and the other lines here, then implement
-     * this function.
-     */
-    (void) source;
-    (void) numToKeep;
-    return {};
+
+    if (numToKeep < 0) error("numToKeep should not be negative");
+    if (numToKeep == 0) return {};
+
+    if (numToKeep >= source.size()) return source;
+
+    auto pq = PriorityQueue<string> {};
+    source.mapAll([&pq](const string &k, const double &v) -> void {
+        pq.enqueue(k, -v);
+    });
+
+    auto ret = Map<string, double> {};
+    for (auto ix = 0ull; ix != numToKeep; ++ix) {
+        const auto k = pq.dequeue();
+        ret[k] = source[k];
+    }
+
+    return ret;
 }
 
 double cosineSimilarityOf(const Map<string, double>& lhs, const Map<string, double>& rhs) {
-    /* TODO: Delete this comment and the other lines here, then implement
-     * this function.
-     */
-    (void) lhs;
-    (void) rhs;
-    return {};
+
+    auto ret = 0.0;
+    lhs.mapAll([&rhs, &ret](const string &k, const double &v) -> void {
+        ret += rhs[k] * v;
+    });
+
+    return ret;
 }
 
 string guessLanguageOf(const Map<string, double>& textProfile,
                        const Set<Corpus>& corpora) {
-    /* TODO: Delete this comment and the other lines here, then implement
-     * this function.
-     */
-    (void) textProfile;
-    (void) corpora;
-    return "";
+
+    auto pq = PriorityQueue<string> {};
+    corpora.mapAll([&textProfile, &pq](const auto &c) -> void {
+        const auto sim = cosineSimilarityOf(textProfile, c.profile);
+        pq.enqueue(c.name, -sim);
+    });
+
+    const auto poped = pq.dequeue();
+    return poped;
 }
 
 
